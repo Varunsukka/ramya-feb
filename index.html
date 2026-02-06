@@ -224,19 +224,19 @@
       .heart::after {
         content: "";
         position: absolute;
-        width: 18px;
-        height: 18px;
+        width: 100%;
+        height: 100%;
         background: var(--accent);
         border-radius: 50%;
       }
 
       .heart::before {
-        top: -9px;
+        top: -50%;
         left: 0;
       }
 
       .heart::after {
-        left: -9px;
+        left: -50%;
         top: 0;
       }
 
@@ -250,6 +250,20 @@
         }
         100% {
           transform: translateY(-110vh) rotate(45deg) scale(1.2);
+          opacity: 0;
+        }
+      }
+
+      @keyframes floatSoft {
+        0% {
+          transform: translateY(0) translateX(0) rotate(45deg) scale(0.9);
+          opacity: 0;
+        }
+        15% {
+          opacity: 0.65;
+        }
+        100% {
+          transform: translateY(-55px) translateX(16px) rotate(45deg) scale(1);
           opacity: 0;
         }
       }
@@ -523,21 +537,34 @@
         moveNoButton();
       });
 
-      function createHeart() {
+      function createHeart(options = {}) {
+        const small = Boolean(options.small);
+        const fromAnywhere = Boolean(options.fromAnywhere);
         const heart = document.createElement("div");
         heart.className = "heart";
-        const size = 12 + Math.random() * 20;
+        const size = small ? 7 + Math.random() * 7 : 12 + Math.random() * 20;
         const left = Math.random() * 100;
-        const duration = 3 + Math.random() * 2.5;
+        const duration = small ? 2 + Math.random() * 2 : 3 + Math.random() * 2.5;
         heart.style.left = `${left}vw`;
+        heart.style.top = fromAnywhere ? `${Math.random() * 95}vh` : "100vh";
         heart.style.width = `${size}px`;
         heart.style.height = `${size}px`;
         heart.style.animationDuration = `${duration}s`;
+        heart.style.animationName = small ? "floatSoft" : "floatUp";
+        heart.style.opacity = small ? "0.65" : "0.9";
         hearts.appendChild(heart);
         setTimeout(() => heart.remove(), duration * 1000);
       }
 
       let heartInterval = null;
+      let ambientHeartInterval = null;
+
+      function startAmbientHearts() {
+        if (ambientHeartInterval) return;
+        ambientHeartInterval = setInterval(() => {
+          createHeart({ small: true, fromAnywhere: true });
+        }, 420);
+      }
 
       function showReset() {
         resetBtn.classList.add("show");
@@ -601,6 +628,8 @@
           heartInterval = null;
         }
       });
+
+      startAmbientHearts();
 
       function playTada() {
         try {
